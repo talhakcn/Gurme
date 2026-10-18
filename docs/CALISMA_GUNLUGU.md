@@ -946,3 +946,12 @@ Kurulum (Google Cloud, Firebase, Neon, Secret Manager) Ekim 2026'da tamamlandı.
 ### GitHub'a yükleme
 
 - **Proje GitHub'a yüklendi.** `gurme-main.zip` içindeki 560 dosya boş `talhakcn/Gurme` deposunun `main` dalına tek commit olarak gönderildi. Yüklemeden önce `.env`, anahtar ve gizli bilgi dosyası arandı, bulunmadı. Depo daha sonra kullanıcı tarafından herkese açık yapıldı. (`01c6525`)
+
+## 18 Ekim 2026
+
+### Yeni Mac'te ilk kurulum
+
+- Proje yeni bir MacBook Air'e (macOS 27, Xcode 27.1) `~/Developer/Gurme` konumuna indirildi ve iPhone 17 simülatöründe çalıştırıldı. Kurulum sırası: Homebrew, `brew install --cask flutter`, `brew install cocoapods`, `xcode-select --switch`, `xcodebuild -runFirstLaunch`, `xcodebuild -downloadPlatform iOS`.
+- **Derleme "PhaseScriptExecution failed" ile duruyordu.** Crashlytics sembol yükleme betiği `flutterfire` aracını çağırıyor; araç kurulu değilse derleme düşüyor. Çözüm: `dart pub global activate flutterfire_cli`.
+- `flutter emulators --launch apple_ios_simulator` Xcode 27'de simülatör bulamıyor. Simülatör `xcrun simctl boot <kimlik>` ile başlatılıp `flutter run -d <kimlik>` ile seçiliyor; ekranı Device Hub'da görünüyor.
+- **Telefona yükleme yapılamadı.** `com.gurme.gurme` paket kimliği kullanıcının ücretsiz Apple kimliğine kaydedilemiyor ("not available"). Kimliğin kayıtlı olduğu hesap bulunmalı ya da ücretli Apple Developer hesabında kaydedilmeli; Firebase iOS ayarı bu kimliğe bağlı olduğu için yalnızca yerelde değiştirmek giriş ve yedeği bozabilir.
