@@ -961,3 +961,8 @@ Kurulum (Google Cloud, Firebase, Neon, Secret Manager) Ekim 2026'da tamamlandı.
 ### Aramada iskele çıkması
 
 - **"çiğköfte" aramasında Karaköy İskelesi "Gözde" olarak çıkıyordu.** Sunucu "Nerede?" kutusundaki adresin tamamını Google sorgusunun sonuna ekliyordu; uzun ve belirgin adres yüzünden Google iskelenin kendisini en iyi eşleşme sayıyordu. Artık konum bulunduğunda yalnızca merkez ve yarıçap gidiyor, adres metni sorguya eklenmiyor (konum bulunamazsa eskisi gibi ekleniyor). Ayrıca Google türüne göre yemek ve içecek yeri olmayan sonuçlar (iskele, park, durak) eleniyor; türü bilinmeyen mekân kalıyor. Testler geçti, sunucu henüz Cloud Run'a yayımlanmadı. (`554e6af`)
+
+### Kalite eşiği 3,5
+
+- **Sıralamadaki kalite eşiği 3,8 puandan 3,5 puana indirildi** (kullanıcının isteği). Yorum sayısı eşiği 30 olarak kaldı. Testler geçti, sunucu henüz yayımlanmadı. (`47dd0ce`)
+- Arama mimarisi şema ve kurallarıyla bir sayfada toplandı: https://claude.ai/artifact/PFZYebN6TSqJv7RVzYWVRR
