@@ -115,10 +115,13 @@ describe("ranking", () => {
     assert.deepEqual(ranked.places.map((p) => p.id), ["b", "a"]);
     assert.equal(ranked.limited, false);
 
-    const weak = [place({ id: "a" }), place({ id: "b", rating: 3.5 }), place({ id: "c", userRatingCount: 5 })];
+    const weak = [place({ id: "a" }), place({ id: "b", rating: 3.4 }), place({ id: "c", userRatingCount: 5 })];
     const relaxed = rank(weak, "lahmacun", null, 10);
     assert.equal(relaxed.limited, true);
     assert.equal(relaxed.places[0]!.id, "a");
+
+    const edge = rank([place({ id: "a" }), place({ id: "b", rating: 3.5 })], "lahmacun", null, 10);
+    assert.equal(edge.limited, false, "3,5 puan eşiği geçer");
   });
 
   test("adında aranan kelime geçen mekân öne çıkar", () => {

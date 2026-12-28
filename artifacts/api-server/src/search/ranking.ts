@@ -3,7 +3,7 @@ import { foldTr, significantWords } from "./text";
 
 export type VenueCategory = "classic" | "option" | "discovery";
 
-const MIN_RATING = 3.8;
+const MIN_RATING = 3.5;
 const MIN_RATINGS = 30;
 
 export function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
