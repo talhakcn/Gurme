@@ -1,3 +1,5 @@
+import 'package:gurme_client/src/model/admin_bonus_input.dart';
+import 'package:gurme_client/src/model/admin_status.dart';
 import 'package:gurme_client/src/model/anonymous_feedback.dart';
 import 'package:gurme_client/src/model/autocomplete_response.dart';
 import 'package:gurme_client/src/model/autocomplete_suggestion.dart';
@@ -13,14 +15,19 @@ import 'package:gurme_client/src/model/gurme_list_update.dart';
 import 'package:gurme_client/src/model/health_status.dart';
 import 'package:gurme_client/src/model/insights_request.dart';
 import 'package:gurme_client/src/model/insights_response.dart';
+import 'package:gurme_client/src/model/list_moderation_input.dart';
+import 'package:gurme_client/src/model/list_report_input.dart';
+import 'package:gurme_client/src/model/list_report_received.dart';
 import 'package:gurme_client/src/model/place_features.dart';
 import 'package:gurme_client/src/model/place_insight.dart';
 import 'package:gurme_client/src/model/quota_exceeded_response.dart';
 import 'package:gurme_client/src/model/quota_status.dart';
+import 'package:gurme_client/src/model/reported_list.dart';
 import 'package:gurme_client/src/model/search_filters.dart';
 import 'package:gurme_client/src/model/search_request.dart';
 import 'package:gurme_client/src/model/search_response.dart';
 import 'package:gurme_client/src/model/stored_checkin.dart';
+import 'package:gurme_client/src/model/user_publishing_input.dart';
 import 'package:gurme_client/src/model/venue.dart';
 import 'package:gurme_client/src/model/venue_reaction_input.dart';
 import 'package:gurme_client/src/model/venue_report_input.dart';
@@ -53,6 +60,11 @@ ReturnType deserialize<ReturnType, BaseType>(
       return (valueString == 'true' || valueString == '1') as ReturnType;
     case 'double':
       return (value is double ? value : double.parse('$value')) as ReturnType;
+    case 'AdminBonusInput':
+      return AdminBonusInput.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'AdminStatus':
+      return AdminStatus.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'AnonymousFeedback':
       return AnonymousFeedback.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -96,6 +108,16 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'InsightsResponse':
       return InsightsResponse.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'ListModerationInput':
+      return ListModerationInput.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ListReportInput':
+      return ListReportInput.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ListReportReason':
+    case 'ListReportReceived':
+      return ListReportReceived.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'PlaceFeatures':
       return PlaceFeatures.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -107,6 +129,8 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'QuotaStatus':
       return QuotaStatus.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'ReactionType':
+    case 'ReportedList':
+      return ReportedList.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'SearchFilters':
       return SearchFilters.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -119,6 +143,9 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'Signal':
     case 'StoredCheckin':
       return StoredCheckin.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'UserPublishingInput':
+      return UserPublishingInput.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'Venue':
       return Venue.fromJson(value as Map<String, dynamic>) as ReturnType;

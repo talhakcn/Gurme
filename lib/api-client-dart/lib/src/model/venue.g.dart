@@ -21,6 +21,8 @@ abstract class _$VenueCWProxy {
 
   Venue googleMapsUri(String? googleMapsUri);
 
+  Venue openNow(bool? openNow);
+
   Venue category(VenueCategory? category);
 
   Venue features(PlaceFeatures features);
@@ -45,6 +47,7 @@ abstract class _$VenueCWProxy {
     int totalRatings,
     GeoPoint? location,
     String? googleMapsUri,
+    bool? openNow,
     VenueCategory? category,
     PlaceFeatures features,
     FilterStatus filterStatus,
@@ -82,6 +85,9 @@ class _$VenueCWProxyImpl implements _$VenueCWProxy {
       this(googleMapsUri: googleMapsUri);
 
   @override
+  Venue openNow(bool? openNow) => this(openNow: openNow);
+
+  @override
   Venue category(VenueCategory? category) => this(category: category);
 
   @override
@@ -113,6 +119,7 @@ class _$VenueCWProxyImpl implements _$VenueCWProxy {
     Object? totalRatings = const $CopyWithPlaceholder(),
     Object? location = const $CopyWithPlaceholder(),
     Object? googleMapsUri = const $CopyWithPlaceholder(),
+    Object? openNow = const $CopyWithPlaceholder(),
     Object? category = const $CopyWithPlaceholder(),
     Object? features = const $CopyWithPlaceholder(),
     Object? filterStatus = const $CopyWithPlaceholder(),
@@ -148,6 +155,10 @@ class _$VenueCWProxyImpl implements _$VenueCWProxy {
           ? _value.googleMapsUri
           // ignore: cast_nullable_to_non_nullable
           : googleMapsUri as String?,
+      openNow: openNow == const $CopyWithPlaceholder()
+          ? _value.openNow
+          // ignore: cast_nullable_to_non_nullable
+          : openNow as bool?,
       category: category == const $CopyWithPlaceholder()
           ? _value.category
           // ignore: cast_nullable_to_non_nullable
@@ -211,6 +222,7 @@ Venue _$VenueFromJson(Map<String, dynamic> json) => $checkedCreate(
         (v) => v == null ? null : GeoPoint.fromJson(v as Map<String, dynamic>),
       ),
       googleMapsUri: $checkedConvert('googleMapsUri', (v) => v as String?),
+      openNow: $checkedConvert('openNow', (v) => v as bool?),
       category: $checkedConvert(
         'category',
         (v) => $enumDecodeNullable(_$VenueCategoryEnumMap, v),
@@ -242,6 +254,7 @@ Map<String, dynamic> _$VenueToJson(Venue instance) => <String, dynamic>{
   'totalRatings': instance.totalRatings,
   'location': ?instance.location?.toJson(),
   'googleMapsUri': ?instance.googleMapsUri,
+  'openNow': ?instance.openNow,
   'category': ?_$VenueCategoryEnumMap[instance.category],
   'features': instance.features.toJson(),
   'filterStatus': _$FilterStatusEnumMap[instance.filterStatus]!,

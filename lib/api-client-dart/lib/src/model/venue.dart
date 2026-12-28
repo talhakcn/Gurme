@@ -37,6 +37,8 @@ class Venue {
 
     this.googleMapsUri,
 
+    this.openNow,
+
     this.category,
 
     required this.features,
@@ -69,6 +71,10 @@ class Venue {
   @JsonKey(name: r'googleMapsUri', required: false, includeIfNull: false)
   final String? googleMapsUri;
 
+  /// Open at response time according to Google; null if Google has no hours
+  @JsonKey(name: r'openNow', required: false, includeIfNull: false)
+  final bool? openNow;
+
   @JsonKey(name: r'category', required: false, includeIfNull: false)
   final VenueCategory? category;
 
@@ -97,6 +103,7 @@ class Venue {
           other.totalRatings == totalRatings &&
           other.location == location &&
           other.googleMapsUri == googleMapsUri &&
+          other.openNow == openNow &&
           other.category == category &&
           other.features == features &&
           other.filterStatus == filterStatus &&
@@ -112,6 +119,7 @@ class Venue {
       totalRatings.hashCode +
       location.hashCode +
       googleMapsUri.hashCode +
+      openNow.hashCode +
       category.hashCode +
       features.hashCode +
       filterStatus.hashCode +

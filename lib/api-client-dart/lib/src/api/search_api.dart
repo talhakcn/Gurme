@@ -25,7 +25,7 @@ class SearchApi {
   const SearchApi(this._dio);
 
   /// Suggest cities and districts
-  /// Google Places Autocomplete; returns at most 5 suggestions. Inputs shorter than 2 characters return an empty list.
+  /// Google Places Autocomplete; returns at most 5 suggestions. Inputs shorter than 2 characters return an empty list. Requests that share a sessionToken, ended by a search with the chosen suggestion and the same token, are billed by Google as one session.
   ///
   /// Parameters:
   /// * [input]
