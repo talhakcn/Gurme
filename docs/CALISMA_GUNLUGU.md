@@ -1017,4 +1017,4 @@ Kurulum (Google Cloud, Firebase, Neon, Secret Manager) Ekim 2026'da tamamlandı.
 **Yayımlanmayı bekleyen sunucu değişiklikleri**: önceki altı değişikliğe ek olarak
 7. `649653d` açık bilgisi
 
-Uygulamadaki logo ve "şu an açık" yazısı, sunucu yayımlanınca görünür. Yayından önce veritabanı adımı (`db push`) yine gerekli.
+Logo uygulamanın kendi parçası; Mac'te uygulama yeniden çalıştırılınca görünür. "Şu an açık" yazısı ise sunucu yayımlanınca gelir. Yayından önce veritabanı adımı (`db push`) yine gerekli.
