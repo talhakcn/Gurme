@@ -131,6 +131,14 @@ class _Overview extends ConsumerWidget {
           final photos = Map<String, dynamic>.from(
             budgets['photos'] as Map? ?? {},
           );
+          final suggestions = Map<String, dynamic>.from(
+            budgets['autocomplete'] as Map? ?? {},
+          );
+          final quality = Map<String, dynamic>.from(o['quality'] as Map? ?? {});
+          final emptyQueries = [
+            for (final q in quality['emptyQueries'] as List? ?? const [])
+              Map<String, dynamic>.from(q as Map),
+          ];
           final server = Map<String, dynamic>.from(o['server'] as Map? ?? {});
           final days = [
             for (final d in o['days'] as List? ?? const [])
@@ -180,6 +188,13 @@ class _Overview extends ConsumerWidget {
               used: adminInt(photos['used']),
               limit: adminInt(photos['limit']),
             ),
+            if (suggestions.isNotEmpty)
+              AdminMeter(
+                label: 'Konum önerileri',
+                used: adminInt(suggestions['used']),
+                limit: adminInt(suggestions['limit']),
+                detail: 'Aramalardan ayrı sayılır.',
+              ),
             if (top.isNotEmpty) ...[
               const SizedBox(height: Space.s),
               Text(
@@ -204,6 +219,24 @@ class _Overview extends ConsumerWidget {
               if (adminInt(outcomes[key]) > 0)
                 AdminRow(outcomeLabel(key), '${adminInt(outcomes[key])}'),
             AdminRow('Mekân analizi', '${adminInt(today['insights'])}'),
+            if (adminInt(quality['answered']) > 0) ...[
+              const SizedBox(height: Space.l),
+              const Eyebrow('Son 7 gün: sonuç kalitesi'),
+              const SizedBox(height: Space.s),
+              Text(
+                'Yanıtlanan ${adminInt(quality['answered'])} aramadan '
+                '${adminInt(quality['empty'])} tanesi boş döndü, '
+                '${adminInt(quality['limited'])} tanesi sınırlı sonuçla geldi.',
+                style: text.bodyMedium,
+              ),
+              if (emptyQueries.isNotEmpty) ...[
+                const SizedBox(height: Space.xs),
+                Text(
+                  'En çok boş dönen: ${[for (final q in emptyQueries) '${q['query']} (${adminInt(q['n'])})'].join(', ')}',
+                  style: text.bodySmall,
+                ),
+              ],
+            ],
             AdminRow(
               'Tüm aramalar',
               '',

@@ -182,6 +182,21 @@ void main() {
         'userLimit': 40,
         'topUsers': <Object>[],
       },
+      'autocomplete': {
+        'day': '2026-10-07',
+        'used': 57,
+        'limit': 300,
+        'userLimit': 60,
+        'topUsers': <Object>[],
+      },
+    },
+    'quality': {
+      'answered': 120,
+      'empty': 6,
+      'limited': 14,
+      'emptyQueries': [
+        {'query': 'kokoreç', 'n': 3},
+      ],
     },
     'limits': {'freeSearchesPerDay': 3, 'insightsPerDay': 40},
     'days': [
@@ -360,6 +375,20 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('84 / 100'), findsOneWidget);
+    expect(find.text('57 / 300'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('Yanıtlanan 120 aramadan'),
+      200,
+    );
+    expect(
+      find.text(
+        'Yanıtlanan 120 aramadan 6 tanesi boş döndü, 14 tanesi sınırlı '
+        'sonuçla geldi.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('En çok boş dönen: kokoreç (3)'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('84 / 100'), -200);
     expect(find.text('gurme-api-00004-abc'), findsOneWidget);
     await _save(tester, 'ekran-yonetim');
 

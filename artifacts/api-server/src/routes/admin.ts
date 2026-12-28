@@ -14,6 +14,7 @@ import { requireAdmin } from "../auth/admin";
 import { FREE_SEARCHES_PER_DAY, INSIGHTS_PER_DAY, istanbulDay } from "../auth/quota";
 import { authConfig, quotaStore } from "../auth/runtime";
 import { placesPhotoBudget } from "../search/place-photos";
+import { autocompleteBudget } from "../search/autocomplete";
 import { placesBudget } from "../search/places-budget";
 
 /**
@@ -79,6 +80,28 @@ router.get("/admin/overview", async (req, res): Promise<void> => {
       .where(gte(searchLogTable.createdAt, weekStart))
       .groupBy(sql`1`, searchLogTable.outcome);
 
+    // Sonuç kalitesi: sonuç dönen aramaların kaçı boş, kaçı "sınırlı sonuç".
+    // Eşik değişikliklerinin etkisi buradan izlenir.
+    const answeredWeek = and(
+      gte(searchLogTable.createdAt, weekStart),
+      inArray(searchLogTable.outcome, ["ok", "cached"]),
+    );
+    const [quality] = await db
+      .select({
+        answered: count(),
+        empty: sql<number>`count(*) filter (where ${searchLogTable.resultCount} = 0)`.mapWith(Number),
+        limited: sql<number>`count(*) filter (where ${searchLogTable.limited} and ${searchLogTable.resultCount} > 0)`.mapWith(Number),
+      })
+      .from(searchLogTable)
+      .where(answeredWeek);
+    const emptyQueries = await db
+      .select({ query: sql<string>`lower(${searchLogTable.query})`, n: count() })
+      .from(searchLogTable)
+      .where(and(answeredWeek, eq(searchLogTable.resultCount, 0)))
+      .groupBy(sql`1`)
+      .orderBy(desc(count()), sql`1`)
+      .limit(5);
+
     const signups = await db
       .select({
         day: sql<string>`to_char(${usersTable.createdAt} at time zone 'Europe/Istanbul', 'YYYY-MM-DD')`,
@@ -125,7 +148,9 @@ router.get("/admin/overview", async (req, res): Promise<void> => {
       budgets: {
         places: placesBudget.snapshot(),
         photos: placesPhotoBudget.snapshot(),
+        autocomplete: autocompleteBudget.snapshot(),
       },
+      quality: { ...(quality ?? { answered: 0, empty: 0, limited: 0 }), emptyQueries },
       limits: { freeSearchesPerDay: FREE_SEARCHES_PER_DAY, insightsPerDay: INSIGHTS_PER_DAY },
       days: days.map((day) => ({
         day,

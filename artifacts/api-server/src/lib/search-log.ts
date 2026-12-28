@@ -19,6 +19,7 @@ export function logSearch(entry: {
   filters: Record<string, unknown>;
   outcome: Outcome;
   resultCount?: number;
+  limited?: boolean;
 }): void {
   void (async () => {
     try {
@@ -30,6 +31,7 @@ export function logSearch(entry: {
         filters: entry.filters,
         outcome: entry.outcome,
         resultCount: entry.resultCount ?? 0,
+        limited: entry.limited ?? false,
       });
       const now = Date.now();
       if (now - lastPrune > 24 * 60 * 60 * 1000) {

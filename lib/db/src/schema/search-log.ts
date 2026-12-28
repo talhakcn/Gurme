@@ -1,4 +1,4 @@
-import { index, integer, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 /**
  * Yapılan aramaların kaydı: yönetim panelinde ne arandığını ve aramanın
@@ -18,6 +18,8 @@ export const searchLogTable = pgTable(
       enum: ["ok", "cached", "quota", "budget", "blocked", "error"],
     }).notNull(),
     resultCount: integer("result_count").notNull().default(0),
+    /** Kalite eşiğini geçen mekân azdı; liste "sınırlı sonuç" olarak döndü. */
+    limited: boolean("limited").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
