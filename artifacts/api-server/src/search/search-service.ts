@@ -75,8 +75,29 @@ export class SearchError extends Error {
   }
 }
 
+/** Semt ve şehir konumlarının önbelleği; sunucuda Postgres (`createPgGeoStore`). */
+export interface GeoStore {
+  get(key: string): Promise<GeoBias | null>;
+  set(key: string, bias: GeoBias): Promise<void>;
+}
+
+/** Testler ve veritabanısız çalışma için bellekte 30 günlük önbellek. */
+export function createMemoryGeoStore(now: () => number = Date.now): GeoStore {
+  const cache = new TtlCache<GeoBias>(1000, 30 * 24 * 60 * 60 * 1000, now);
+  return {
+    async get(key) {
+      return cache.get(key) ?? null;
+    },
+    async set(key, bias) {
+      cache.set(key, bias);
+    },
+  };
+}
+
 export interface SearchDeps {
   places: PlacesClient;
+  /** Verilmezse bellekte tutulur. */
+  geo?: GeoStore;
   store: InsightStore;
   analyzer: InsightAnalyzer;
   /** Topluluk bildirimiyle işaretlenmiş mekânlar. */
@@ -95,14 +116,14 @@ export class SearchService {
   private readonly searches: TtlCache<CachedSearch>;
   private readonly placeBuffer: TtlCache<GooglePlace>;
   // Koordinatların 30 güne kadar saklanmasına izin veriliyor.
-  private readonly geo: TtlCache<GeoBias>;
+  private readonly geo: GeoStore;
   private readonly inflight = new Map<string, Promise<PlaceInsight | undefined>>();
 
   constructor(private readonly deps: SearchDeps) {
     const now = deps.now ?? Date.now;
     this.searches = new TtlCache(500, 60 * 60 * 1000, now);
     this.placeBuffer = new TtlCache(3000, 60 * 60 * 1000, now);
-    this.geo = new TtlCache(1000, 30 * 24 * 60 * 60 * 1000, now);
+    this.geo = deps.geo ?? createMemoryGeoStore(now);
   }
 
   /** Birinci aşama: tek Text Search, analizsiz hızlı liste. */
@@ -217,20 +238,34 @@ export class SearchService {
     return { places: ranked.places, limited: ranked.limited };
   }
 
+  /** Önbellek okunamazsa Google'a gidilir; arama durmaz. */
+  private async readGeo(key: string): Promise<GeoBias | null> {
+    try {
+      return await this.geo.get(key);
+    } catch (err) {
+      logger.warn({ err: String(err) }, "Konum önbelleği okunamadı");
+      return null;
+    }
+  }
+
   private async locate(
     city: string,
     cityPlaceId: string | undefined,
     sessionToken?: string,
   ): Promise<GeoBias | null> {
     const key = cityPlaceId ? `pid:${cityPlaceId}` : `txt:${foldTr(city)}`;
-    const cached = this.geo.get(key);
+    const cached = await this.readGeo(key);
     if (cached) return cached;
     try {
       const bias =
         (cityPlaceId ? await this.deps.places.locatePlace(cityPlaceId, sessionToken) : null) ??
         (await this.deps.places.geocode(city));
       // Başarısız konum önbelleğe yazılmaz; geçici bir hata kalıcı olmasın.
-      if (bias) this.geo.set(key, bias);
+      if (bias) {
+        await this.geo.set(key, bias).catch((err: unknown) => {
+          logger.warn({ err: String(err) }, "Konum önbelleğe yazılamadı");
+        });
+      }
       return bias;
     } catch (err) {
       if (err instanceof PlacesBudgetExceeded) throw err;

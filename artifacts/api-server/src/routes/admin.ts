@@ -146,9 +146,9 @@ router.get("/admin/overview", async (req, res): Promise<void> => {
       lists: lists ?? {},
       reports: { lists: openListReports?.n ?? 0, venues: openVenueReports?.n ?? 0 },
       budgets: {
-        places: placesBudget.snapshot(),
-        photos: placesPhotoBudget.snapshot(),
-        autocomplete: autocompleteBudget.snapshot(),
+        places: await placesBudget.snapshot(),
+        photos: await placesPhotoBudget.snapshot(),
+        autocomplete: await autocompleteBudget.snapshot(),
       },
       quality: { ...(quality ?? { answered: 0, empty: 0, limited: 0 }), emptyQueries },
       limits: { freeSearchesPerDay: FREE_SEARCHES_PER_DAY, insightsPerDay: INSIGHTS_PER_DAY },
@@ -268,7 +268,7 @@ router.get("/admin/users/:userId", async (req, res): Promise<void> => {
         searches: todayUsage?.searches ?? 0,
         searchesLimit: FREE_SEARCHES_PER_DAY + (todayUsage?.bonusSearches ?? 0),
         insights: todayUsage?.insights ?? 0,
-        placesUsed: placesBudget.snapshot(1000).topUsers.find((t) => t.userId === userId)?.used ?? 0,
+        placesUsed: (await placesBudget.snapshot(1000)).topUsers.find((t) => t.userId === userId)?.used ?? 0,
       },
       usage: usage.map((u) => ({ day: u.day, searches: u.searches, bonus: u.bonusSearches, insights: u.insights })),
       searches: searches.map((s) => ({

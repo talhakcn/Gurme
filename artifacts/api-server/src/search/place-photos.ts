@@ -1,5 +1,5 @@
 import axios from "axios";
-import { intFromEnv, PlacesBudget } from "./places-budget";
+import { intFromEnv, PlacesBudget, sharedBudgetStore } from "./places-budget";
 
 /** Mekânın Google'daki ilk fotoğrafı: kısa ömürlü adres ve çekenin adı. */
 export interface PlacePhoto {
@@ -31,6 +31,8 @@ export function photoBudgetFromEnv(env: NodeJS.ProcessEnv): PlacesBudget {
     intFromEnv(env.PLACES_PHOTO_DAILY_LIMIT, DEFAULT_PLACES_PHOTO_DAILY_LIMIT),
     undefined,
     intFromEnv(env.PLACES_PHOTO_USER_DAILY_LIMIT, DEFAULT_PLACES_PHOTO_USER_DAILY_LIMIT),
+    "photos",
+    sharedBudgetStore,
   );
 }
 
@@ -59,7 +61,7 @@ export function createPlacePhotos(
   const headers = { "X-Goog-Api-Key": apiKey };
   return {
     async photo(placeId: string, maxWidthPx = 800): Promise<PlacePhoto | null> {
-      budget.spend();
+      await budget.spend();
       const details = (
         await get(`https://places.googleapis.com/v1/places/${placeId}`, {
           headers: { ...headers, "X-Goog-FieldMask": "photos" },
@@ -68,7 +70,7 @@ export function createPlacePhotos(
       const first = details.photos?.find((p) => p.name);
       if (!first?.name) return null;
 
-      budget.spend();
+      await budget.spend();
       const media = (
         await get(`https://places.googleapis.com/v1/${first.name}/media`, {
           headers,

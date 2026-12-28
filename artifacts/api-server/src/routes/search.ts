@@ -1,4 +1,5 @@
 import { Router, type IRouter, type Request, type Response } from "express";
+import { createPgGeoStore } from "../search/pg-stores";
 import {
   GetVenueInsightsBody,
   GetVenueParams,
@@ -35,6 +36,7 @@ function searchService(): SearchService | null {
   if (providers.length === 0) logger.warn("AI anahtarı yok; mekânlar analizsiz döner");
   service = new SearchService({
     places: createGooglePlacesClient(apiKey),
+    geo: createPgGeoStore(db),
     store: createPgInsightStore(db),
     analyzer: createAnalyzer(providers),
     flaggedPlaces: createFlaggedPlaces(db),

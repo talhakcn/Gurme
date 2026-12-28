@@ -125,8 +125,8 @@ export function createGooglePlacesClient(
     timeout: 15_000,
     headers: { "X-Goog-Api-Key": apiKey },
   });
-  http.interceptors.request.use((config) => {
-    budget.spend();
+  http.interceptors.request.use(async (config) => {
+    await budget.spend();
     return config;
   });
 

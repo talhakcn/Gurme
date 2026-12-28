@@ -186,7 +186,7 @@ Flutter:
 ### Backend
 
 - **Herkese açık listeler:** İçerik denetimi yok. Döküm en yeni 100 listeyle sınırlı, gerçek sayfalama yok.
-- **Bellek önbellekleri ve sayaçlar:** Arama sonuçları, Google yanıtları ve konum önbellekleri boyut sınırlı ama bellekte; sunucu yeniden başlayınca kayboluyor. Kalıcı olan yalnızca `place_insights`. Places günlük sayaçları da bellekte: sunucu gün içinde yeniden başlarsa sayaç sıfırlanır ve o gün sınır aşılabilir. Hizmet bu yüzden tek örnekle çalışıyor; kalıcı çözüm, sayaçları Postgres'e taşımak.
+- **Önbellekler ve sayaçlar:** Google'ın günlük sayaçları (`places_usage`) ve konum önbelleği (`geo_cache`, en çok 30 gün) Postgres'te; yayında sıfırlanmıyor, birden çok sunucu örneği aynı sayacı paylaşıyor. Arama sonuçları bilerek bellekte kalıyor (1 saat): Google, mekân adı ve puan gibi içeriğin saklanmasına izin vermiyor.
 - **Kurulum kimliği:** Expo'da `Math.random` ile üretiliyordu. Flutter'da güvenli rastgele kaynak kullanılmalı; geri bildirim artık hesaba bağlı olduğu için risk düşük.
 
 ### Mobil (Expo)
@@ -210,7 +210,7 @@ Google Cloud, Firebase, Neon ve Secret Manager kurulumu tamamlandı. Kalanlar:
 
 ### Faz 4 — Flutter uygulamasının kalanı
 
-- **Yönetim, kalan:** Girişsiz liste yayınını kapatmak; girişsiz yayınlanan listenin sahibi engellenemiyor, yalnızca liste kaldırılabiliyor. Places sayaçları Postgres'e taşınınca panelde günler arası harcama da görünür; şu an yalnızca bugünkü bellek sayacı var.
+- **Yönetim, kalan:** Girişsiz liste yayınını kapatmak; girişsiz yayınlanan listenin sahibi engellenemiyor, yalnızca liste kaldırılabiliyor. Places sayaçları artık Postgres'te (`places_usage`); panelde günler arası harcama gösterilebilir, şu an yalnızca bugünkü görünüyor.
 - **Dart istemcisini yeniden üretmek:** `codegen:dart`. Bildirim ve yönetim uçları openapi.yaml'da var, ama Dart istemcisi Docker Hub ve Maven Central erişim sınırı yüzünden yeniden üretilemedi. Uygulama bu uçları şimdilik `moderation_repository.dart` içinde doğrudan Dio ile çağırıyor.
 
 - **Harita görünümü (sıradaki iş, kullanıcı onayladı):** Arama sonuçlarını ve defteri haritada göstermek. Google Maps SDK (iOS/Android) kullanılacak. Google'ın iOS belgesine göre yerel harita gösterimi ücretsiz; fiyat sayfası teyit edilmeli. Arama sonuçlarının konumu zaten geliyor (`location` alanı). Para tutabilecek tek kalem, elle eklenen mekânların adresten konuma çevrilmesi (Geocoding); her mekân için bir kez yapılıp saklanacak. Statik harita ve Sokak Görünümü kullanılmayacak. Android ve iOS için paket adıyla sınırlandırılmış ayrı anahtarlar gerekiyor.
@@ -256,5 +256,5 @@ Google Cloud, Firebase, Neon ve Secret Manager kurulumu tamamlandı. Kalanlar:
     --config artifacts/api-server/cloudbuild.yaml --substitutions _IMAGE=$IMG .
   gcloud run deploy gurme-api --project gurme-511606 --region europe-west3 --image $IMG
   ```
-  Ortam değişkenleri ve Secret Manager bağlantıları sürümler arasında korunur; yeni değişken `--update-env-vars` ile eklenir. Hizmet `--max-instances=1` ile çalışır, çünkü Places sayaçları bellektedir.
+  Ortam değişkenleri ve Secret Manager bağlantıları sürümler arasında korunur; yeni değişken `--update-env-vars` ile eklenir. Places sayaçları Postgres'e taşındığından `--max-instances=1` zorunlu değil; arama önbelleği örnek başına olduğu için az örnek yine daha verimli.
 - Flutter, Docker, simülatör ve emülatör gerektiren işler geliştiricinin kendi bilgisayarında çalışan bir Claude Code oturumunda yapılmalı. Bunun için Claude Desktop uygulaması ya da `claude remote-control` komutu kullanılabilir.

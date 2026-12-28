@@ -6,7 +6,9 @@ import { authConfig } from "./auth/runtime";
 import router from "./routes";
 import { touchSignedInUser } from "./lib/touch-user";
 import { logger } from "./lib/logger";
-import { budgetUser } from "./search/places-budget";
+import { db } from "@workspace/db";
+import { budgetUser, useBudgetStore } from "./search/places-budget";
+import { createPgBudgetStore } from "./search/pg-stores";
 import {
   apiLimiter,
   autocompleteLimiter,
@@ -14,6 +16,9 @@ import {
   listWriteLimiter,
   searchLimiter,
 } from "./middlewares/rate-limit";
+
+// Google sayaçları Postgres'te: yayında sıfırlanmaz, örnekler paylaşır.
+useBudgetStore(createPgBudgetStore(db));
 
 const app: Express = express();
 

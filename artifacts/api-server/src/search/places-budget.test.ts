@@ -4,6 +4,7 @@ import { createGooglePlacesClient } from "./google-places";
 import {
   budgetFromEnv,
   budgetUser,
+  createMemoryBudgetStore,
   DEFAULT_PLACES_DAILY_LIMIT,
   DEFAULT_PLACES_USER_DAILY_LIMIT,
   PlacesBudget,
@@ -11,17 +12,17 @@ import {
 } from "./places-budget";
 
 describe("PlacesBudget", () => {
-  test("günlük sınırda durur, Türkiye saatiyle ertesi gün sıfırlanır", () => {
+  test("günlük sınırda durur, Türkiye saatiyle ertesi gün sıfırlanır", async () => {
     let now = new Date("2026-10-14T10:00:00+03:00");
     const budget = new PlacesBudget(2, () => now);
-    assert.equal(budget.take(), true);
-    assert.equal(budget.take(), true);
-    assert.equal(budget.take(), false);
-    assert.throws(() => budget.spend(), PlacesBudgetExceeded);
+    assert.equal(await budget.take(), true);
+    assert.equal(await budget.take(), true);
+    assert.equal(await budget.take(), false);
+    await assert.rejects(budget.spend(), PlacesBudgetExceeded);
 
     // UTC'de hâlâ 14 Ekim ama İstanbul'da 15 Ekim: yeni gün.
     now = new Date("2026-10-14T21:30:00Z");
-    assert.equal(budget.take(), true);
+    assert.equal(await budget.take(), true);
   });
 
   test("sınır ortam değişkeninden okunur; geçersizse varsayılan", () => {
@@ -31,20 +32,36 @@ describe("PlacesBudget", () => {
     assert.equal(budgetFromEnv({ PLACES_DAILY_LIMIT: "0" }).limit, 0);
   });
 
-  test("tek kullanıcı ortak sınırın yalnızca kendi payını harcar", () => {
+  test("tek kullanıcı ortak sınırın yalnızca kendi payını harcar", async () => {
     const now = new Date("2026-10-14T10:00:00+03:00");
     const budget = new PlacesBudget(5, () => now, 2);
-    assert.equal(budget.take("ayse"), true);
-    assert.equal(budget.take("ayse"), true);
-    assert.equal(budget.check("ayse"), "user", "kendi payı bitti");
-    assert.equal(budget.take("mehmet"), true, "başkası etkilenmez");
-    assert.equal(budget.take("mehmet"), true);
-    assert.equal(budget.take(), true, "girişsiz istek yalnızca ortak sayaca yazılır");
-    assert.equal(budget.check("zeynep"), "global", "ortak sınır doldu");
-    assert.throws(
-      () => budgetUser.run("ayse", () => budget.spend()),
+    assert.equal(await budget.take("ayse"), true);
+    assert.equal(await budget.take("ayse"), true);
+    assert.equal(await budget.check("ayse"), "user", "kendi payı bitti");
+    assert.equal(await budget.take("mehmet"), true, "başkası etkilenmez");
+    assert.equal(await budget.take("mehmet"), true);
+    assert.equal(await budget.take(), true, "girişsiz istek yalnızca ortak sayaca yazılır");
+    assert.equal(await budget.check("zeynep"), "global", "ortak sınır doldu");
+    await assert.rejects(
+      budgetUser.run("ayse", () => budget.spend()),
       (err: unknown) => err instanceof PlacesBudgetExceeded && err.scope === "user",
     );
+    const snap = await budget.snapshot();
+    assert.equal(snap.used, 5);
+    assert.deepEqual(snap.topUsers.map((u) => u.used), [2, 2]);
+  });
+
+  test("aynı depoyu kullanan iki sunucu örneği tek sayacı paylaşır", async () => {
+    const store = createMemoryBudgetStore();
+    const now = () => new Date("2026-10-14T10:00:00+03:00");
+    const a = new PlacesBudget(3, now, Number.POSITIVE_INFINITY, "places", store);
+    const b = new PlacesBudget(3, now, Number.POSITIVE_INFINITY, "places", store);
+    const photos = new PlacesBudget(3, now, Number.POSITIVE_INFINITY, "photos", store);
+    assert.equal(await a.take(), true);
+    assert.equal(await b.take(), true);
+    assert.equal(await a.take(), true);
+    assert.equal(await b.take(), false, "ortak sınır doldu");
+    assert.equal(await photos.take(), true, "başka sayaç etkilenmez");
   });
 
   test("kullanıcı payı ortam değişkeninden okunur", () => {

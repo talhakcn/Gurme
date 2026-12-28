@@ -1,5 +1,5 @@
 import axios from "axios";
-import { intFromEnv, PlacesBudget } from "./places-budget";
+import { intFromEnv, PlacesBudget, sharedBudgetStore } from "./places-budget";
 
 /**
  * Otomatik tamamlama arama bütçesinden ayrı bir günlük sayaçla sınırlanır.
@@ -18,6 +18,8 @@ export function autocompleteBudgetFromEnv(env: NodeJS.ProcessEnv): PlacesBudget 
     intFromEnv(env.AUTOCOMPLETE_DAILY_LIMIT, DEFAULT_AUTOCOMPLETE_DAILY_LIMIT),
     undefined,
     intFromEnv(env.AUTOCOMPLETE_USER_DAILY_LIMIT, DEFAULT_AUTOCOMPLETE_USER_DAILY_LIMIT),
+    "autocomplete",
+    sharedBudgetStore,
   );
 }
 
@@ -64,7 +66,7 @@ export function createAutocomplete(
 ) {
   return async (input: string, sessionToken?: string): Promise<Suggestion[]> => {
     const text = input.trim();
-    if (text.length < 2 || !budget.take()) return [];
+    if (text.length < 2 || !(await budget.take())) return [];
     const body: Record<string, unknown> = { input: text, languageCode: "tr", regionCode: "TR" };
     if (sessionToken && SESSION_TOKEN_PATTERN.test(sessionToken)) body.sessionToken = sessionToken;
     const response = await post("https://places.googleapis.com/v1/places:autocomplete", body, {

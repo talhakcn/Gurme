@@ -41,7 +41,7 @@ test("kısa yazı ve dolu sayaç Google'a gitmez", async () => {
   const budget = new PlacesBudget(1);
   const suggest = createAutocomplete("k", budget, post);
   assert.deepEqual(await suggest("K"), []);
-  assert.equal(budget.snapshot().used, 0, "kısa yazı sayaçtan düşmez");
+  assert.equal((await budget.snapshot()).used, 0, "kısa yazı sayaçtan düşmez");
   await suggest("Ka");
   assert.deepEqual(await suggest("Kad"), []);
   assert.equal(bodies.length, 1);

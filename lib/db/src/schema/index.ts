@@ -26,3 +26,4 @@ export * from "./place-insights";
 export * from "./users";
 export * from "./list-reports";
 export * from "./search-log";
+export * from "./places-usage";
