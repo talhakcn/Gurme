@@ -980,3 +980,29 @@ Kurulum (Google Cloud, Firebase, Neon, Secret Manager) Ekim 2026'da tamamlandı.
 2. `47dd0ce` kalite eşiği 3,5
 3. `c66d8b2` konum önerileri ayrı sayaçta
 4. `043adbe` sonuç kalitesi. **Yayından önce** `pnpm --filter @workspace/db run push` ile `search_log.limited` sütunu Neon'a eklenmeli; yoksa arama kaydı yazılamaz (arama yine çalışır).
+
+### Sıralama ve kalıcı sayaçlar
+
+- **Yeni sıralama** (`d8aadb3`). Skor artık şu parçalardan oluşuyor:
+  - güvenilir puan: az yorumlu mekânın puanı 4,0'a doğru çekiliyor
+  - yorum sayısının logaritması: 3000 yorum, 200 yorumun yaklaşık 1,5 katı sayılıyor
+  - Google'ın sırası: ilk sıradaki tam puan, 20. sıradaki yarı puan alıyor
+  - uzaklık ve isim etkisi aynı kaldı
+
+  250 yorum eşiğindeki sıçrama kalktı. Testler: genel restoran ile uzman çiğköfteci arasındaki fark %30'un altında; adında "çiğköfte" geçen uzman öne geçiyor.
+- **Sayaçlar ve konum önbelleği Postgres'te** (`84c9cf2`). Yeni tablolar:
+  - `places_usage`: Google sayaçları (`places`, `photos`, `autocomplete`), ortak ve kişi başı satırlar.
+  - `geo_cache`: konumlar 30 gün okunuyor, sonra siliniyor.
+
+  Sayaçlar yayında sıfırlanmıyor ve birden çok sunucu örneği aynı sayacı paylaşıyor, `--max-instances=1` artık zorunlu değil. Arama sonuçları bilerek bellekte kaldı: Google, mekân içeriğinin saklanmasına izin vermiyor.
+- Bu oturumda yerel bir Postgres 16 kuruldu ve veritabanı testleri de çalıştırıldı: 65/65 geçti, `pnpm run typecheck` temiz.
+
+**Yayımlanmayı bekleyen sunucu değişiklikleri** (güncel liste):
+1. `554e6af` aramada iskele düzeltmesi
+2. `47dd0ce` kalite eşiği 3,5
+3. `c66d8b2` konum önerileri ayrı sayaçta
+4. `043adbe` sonuç kalitesi
+5. `d8aadb3` yeni sıralama
+6. `84c9cf2` sayaçlar ve konum önbelleği Postgres'te
+
+**Yayından önce:** `pnpm --filter @workspace/db run push` (`search_log.limited`, `places_usage`, `geo_cache`). Bu adım atlanırsa sayaç tablosu bulunamaz ve aramalar hata verir. Önce veritabanı, sonra sunucu yayımlanmalı.
