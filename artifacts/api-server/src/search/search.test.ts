@@ -6,7 +6,7 @@ import type { GeoBias, GooglePlace, PlacesClient } from "./google-places";
 import { toGooglePlace } from "./google-places";
 import { createMemoryInsightStore, INSIGHT_MAX_AGE_MS } from "./insight-store";
 import { buildPrompt, createAnalyzer, parseInsights, type AiProvider } from "./insights";
-import { categorize, rank } from "./ranking";
+import { categorize, rank, score } from "./ranking";
 import { SearchError, SearchService } from "./search-service";
 import { containsAny, foldTr, lowerTr } from "./text";
 import { TtlCache } from "./ttl-cache";
@@ -122,6 +122,35 @@ describe("ranking", () => {
 
     const edge = rank([place({ id: "a" }), place({ id: "b", rating: 3.5 })], "lahmacun", null, 10);
     assert.equal(edge.limited, false, "3,5 puan eşiği geçer");
+  });
+
+  test("yorum sayısı skoru ezmez; Google'ın sırası katılır", () => {
+    // Genel restoran: çok yorumlu ama Google'ın 8. sırasında.
+    const general = place({ id: "genel", name: "Büyük Lokanta", rating: 4.4, userRatingCount: 3000 });
+    const filler = [1, 2, 3, 4, 5, 6].map((i) => place({ id: `f${i}`, name: `Dolgu ${i}`, rating: 3.9, userRatingCount: 40 }));
+    const specialist = (name: string) => place({ id: "uzman", name, rating: 4.6, userRatingCount: 200 });
+    const order = (s: ReturnType<typeof specialist>) => [s, ...filler, general];
+
+    const plain = rank(order(specialist("Usta Dükkân")), "çiğköfte", null, 10).places.map((p) => p.id);
+    const gap = score(general, "çiğköfte", null, 7) / score(specialist("Usta Dükkân"), "çiğköfte", null, 0);
+    assert.ok(gap < 1.3, `fark %30'un altında: ${gap.toFixed(2)}`);
+    assert.equal(plain[0], "genel");
+
+    const named = rank(order(specialist("Çiğköfteci Usta")), "çiğköfte", null, 10).places.map((p) => p.id);
+    assert.equal(named[0], "uzman", "adında çiğköfte geçen uzman öne geçer");
+  });
+
+  test("250 yorum eşiğinde skor sıçramaz", () => {
+    const below = score(place({ id: "a", rating: 4.6, userRatingCount: 249 }), "x", null);
+    const above = score(place({ id: "b", rating: 4.6, userRatingCount: 250 }), "x", null);
+    assert.ok(above / below < 1.01);
+  });
+
+  test("eşit mekânlarda Google'ın sırası korunur", () => {
+    const ranked = rank([place({ id: "ilk" }), place({ id: "ikinci" })], "lahmacun", null, 10);
+    assert.deepEqual(ranked.places.map((p) => p.id), ["ilk", "ikinci"]);
+    const reversed = rank([place({ id: "ikinci" }), place({ id: "ilk" })], "lahmacun", null, 10);
+    assert.deepEqual(reversed.places.map((p) => p.id), ["ikinci", "ilk"]);
   });
 
   test("adında aranan kelime geçen mekân öne çıkar", () => {

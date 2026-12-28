@@ -33,15 +33,30 @@ export function withinArea(places: GooglePlace[], bias: GeoBias | null): GoogleP
   return places.filter((p) => !p.location || haversineKm(bias, p.location) <= bias.radiusKm);
 }
 
+/** Az yorumlu mekânın puanı bu kadar "hayalî" ortalama yorumla dengelenir. */
+const PRIOR_RATINGS = 30;
+const PRIOR_RATING = 4.0;
+
+/** Google'ın son sıradaki (20.) sonucu bu orana iner; ilk sıra tam alır. */
+const LAST_POSITION_FACTOR = 0.5;
+const GOOGLE_PAGE_SIZE = 20;
+
 /**
- * Puan ve yorum sayısına dayalı skor. Uzaklık en fazla %30 düşürür; adında
- * aranan kelime geçen mekânın skoru iki katına çıkar.
+ * Skor dört parçanın çarpımı:
+ * - Güvenilir puan: az yorumlu mekânın puanı 4,0'a doğru çekilir.
+ * - Bilinirlik: yorum sayısının logaritması; 3000 yorum 200 yorumun
+ *   yaklaşık 1,5 katı sayılır, 15 katı değil.
+ * - Google'ın sırası: Google'ın en alakalı bulduğu tam, 20. sıradaki yarı alır.
+ * - Uzaklık en fazla %30 düşürür; adında aranan kelime geçen iki kat alır.
+ *
+ * [position] mekânın Google'ın yanıtındaki sırası (0 ilk).
  */
-export function score(place: GooglePlace, query: string, bias: GeoBias | null): number {
+export function score(place: GooglePlace, query: string, bias: GeoBias | null, position = 0): number {
   const rating = place.rating ?? 0;
   const count = place.userRatingCount ?? 0;
-  const weight = count >= 1000 ? 2000 : count >= 250 ? 750 : 250;
-  let s = count + rating * weight;
+  const trusted = (count * rating + PRIOR_RATINGS * PRIOR_RATING) / (count + PRIOR_RATINGS);
+  let s = trusted * Math.log10(count + 10);
+  s *= 1 - (LAST_POSITION_FACTOR * Math.min(position, GOOGLE_PAGE_SIZE - 1)) / (GOOGLE_PAGE_SIZE - 1);
   if (bias && place.location) {
     s *= 1 - Math.min(haversineKm(bias, place.location) / bias.radiusKm, 1) * 0.3;
   }
@@ -55,7 +70,8 @@ export function meetsQuality(place: GooglePlace): boolean {
 }
 
 /**
- * Kalite eşiğini geçenleri skora göre sıralar. En az 2 sonuç yoksa eşik
+ * Kalite eşiğini geçenleri skora göre sıralar. [places] Google'ın verdiği
+ * sırada gelmelidir; bu sıra skora katılır. En az 2 sonuç yoksa eşik
  * gevşetilir ve `limited` işaretlenir.
  */
 export function rank(
@@ -64,7 +80,9 @@ export function rank(
   bias: GeoBias | null,
   limit: number,
 ): { places: GooglePlace[]; limited: boolean } {
-  const byScore = (a: GooglePlace, b: GooglePlace) => score(b, query, bias) - score(a, query, bias);
+  const position = new Map(places.map((p, i) => [p.id, i]));
+  const scores = new Map(places.map((p) => [p.id, score(p, query, bias, position.get(p.id))]));
+  const byScore = (a: GooglePlace, b: GooglePlace) => scores.get(b.id)! - scores.get(a.id)!;
   const quality = places.filter(meetsQuality).sort(byScore).slice(0, limit);
   if (quality.length >= 2) return { places: quality, limited: false };
   const ids = new Set(quality.map((p) => p.id));
