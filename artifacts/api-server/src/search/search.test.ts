@@ -223,7 +223,18 @@ describe("SearchService", () => {
     assert.equal(result.venues.length, 4);
     assert.equal(result.pendingInsights.length, 3);
     assert.ok(result.venues.every((v) => v.insight === null));
-    assert.equal(h.queries[0], "lahmacun Kadıköy, İstanbul");
+    assert.equal(h.queries[0], "lahmacun", "konum bulunduğu için adres sorguya eklenmez");
+  });
+
+  test("yemek yeri olmayan sonuçlar listelenmez", async () => {
+    const h = harness([
+      place({ id: "pier", name: "Karaköy İskelesi", types: ["ferry_terminal", "transit_station", "point_of_interest"] }),
+      place({ id: "cig", types: ["turkish_restaurant", "restaurant", "food"] }),
+      place({ id: "kahve", types: ["coffee_shop"] }),
+    ]);
+    const result = await h.service.search({ ...request, city: "Karaköy İskelesi, Kemankeş Karamustafa Paşa, Rıhtım Caddesi, Beyoğlu/İstanbul, Türkiye", query: "çiğköfte" });
+    assert.equal(h.queries[0], "çiğköfte");
+    assert.deepEqual(result.venues.map((v) => v.placeId).sort(), ["cig", "kahve"]);
   });
 
   test("ikinci aşama tek analizde birden çok mekânı işler ve kaydeder", async () => {
@@ -273,7 +284,7 @@ describe("SearchService", () => {
     const h = harness([place({ id: "p1" })], () => JSON.stringify([aiItem({ glutenFree: "no" })]));
     const filters = { ...NO_FILTERS, glutenFree: true };
     const result = await h.service.search({ ...request, filters });
-    assert.equal(h.queries[0], "glutensiz lahmacun Kadıköy, İstanbul");
+    assert.equal(h.queries[0], "glutensiz lahmacun");
     assert.equal(result.venues[0]!.filterStatus, "unverified");
     const [venue] = await h.service.insights(["p1"], filters);
     assert.equal(venue!.filterStatus, null);

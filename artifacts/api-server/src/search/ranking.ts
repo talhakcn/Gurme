@@ -15,6 +15,18 @@ export function haversineKm(a: { lat: number; lng: number }, b: { lat: number; l
   return R * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
 }
 
+// Google'ın yemek ve içecek yeri türleri ("turkish_restaurant",
+// "coffee_shop", "meal_takeaway" gibi). İskele, park, durak bunlara girmez.
+const FOOD_TYPE = /restaurant|food|cafe|coffee|tea_house|bakery|patisserie|confectioner|dessert|ice_cream|juice|deli|diner|bistro|sandwich|meal_|bar|pub|brewery|winery|night_club/;
+
+/**
+ * Yemek ve içecek yeri mi? Uzun bir adres sorguya girdiğinde Google o adresin
+ * kendisini (örneğin bir iskeleyi) döndürebiliyor. Türü bilinmeyen kalır.
+ */
+export function isFoodPlace(place: GooglePlace): boolean {
+  return place.types.length === 0 || place.types.some((t) => FOOD_TYPE.test(t));
+}
+
 /** Bölge yarıçapının dışında kalan mekânları çıkarır. */
 export function withinArea(places: GooglePlace[], bias: GeoBias | null): GooglePlace[] {
   if (!bias) return places;

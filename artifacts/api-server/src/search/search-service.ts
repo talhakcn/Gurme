@@ -11,7 +11,7 @@ import {
 import type { GeoBias, GooglePlace, PlacesClient } from "./google-places";
 import type { InsightStore } from "./insight-store";
 import type { InsightAnalyzer, PlaceInsight } from "./insights";
-import { categorize, rank, withinArea, type VenueCategory } from "./ranking";
+import { categorize, isFoodPlace, rank, withinArea, type VenueCategory } from "./ranking";
 import { cleanQuery, foldTr } from "./text";
 import { TtlCache } from "./ttl-cache";
 import { PlacesBudgetExceeded } from "./places-budget";
@@ -187,7 +187,10 @@ export class SearchService {
     filters: SearchFilters,
   ): Promise<CachedSearch> {
     const bias = await this.locate(city, cityPlaceId);
-    const textQuery = [queryPrefix(filters), query, city].filter(Boolean).join(" ");
+    // Konum bulunduysa Google'a merkez ve yarıçap olarak gider; adres metni
+    // sorguya eklenmez. Eklenirse Google adresin kendisini döndürebiliyor
+    // ("çiğköfte Karaköy İskelesi, ..." aramasında iskele).
+    const textQuery = [queryPrefix(filters), query, bias ? "" : city].filter(Boolean).join(" ");
     let found: GooglePlace[];
     try {
       found = await this.deps.places.textSearch(textQuery, bias);
@@ -197,7 +200,7 @@ export class SearchService {
       logger.error({ err: String(err), textQuery }, "Text Search başarısız");
       throw new SearchError("Mekân araması şu anda yapılamıyor. Biraz sonra tekrar dene.", 503);
     }
-    let candidates = withinArea(found, bias);
+    let candidates = withinArea(found, bias).filter(isFoodPlace);
     // Google'ın kesin alkol verisi olan mekânlar sıralamada yer kaplamasın.
     if (filters.alcoholFree || filters.helal) {
       candidates = candidates.filter((p) => googleAlcoholSignal(p) !== "yes");
