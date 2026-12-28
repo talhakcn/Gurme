@@ -966,3 +966,17 @@ Kurulum (Google Cloud, Firebase, Neon, Secret Manager) Ekim 2026'da tamamlandı.
 
 - **Sıralamadaki kalite eşiği 3,8 puandan 3,5 puana indirildi** (kullanıcının isteği). Yorum sayısı eşiği 30 olarak kaldı. Testler geçti, sunucu henüz yayımlanmadı. (`47dd0ce`)
 - Arama mimarisi şema ve kurallarıyla bir sayfada toplandı: https://claude.ai/artifact/PFZYebN6TSqJv7RVzYWVRR
+
+### Konum önerileri ve sonuç kalitesi
+
+- **Konum önerileri ayrı sayaçta** (`c66d8b2`). "Nerede?" kutusunda yazarken giden öneriler aramaların günlük 100 isteklik sayacını dolduruyordu. Artık kendi sayaçları var: günde 300, kişi başı 60 (`AUTOCOMPLETE_DAILY_LIMIT`, `AUTOCOMPLETE_USER_DAILY_LIMIT`). Uygulama yazmaya başlayınca bir oturum anahtarı (UUID v4) üretir; öneriler ve seçilen yerin konum isteği aynı anahtarla gider, arama gönderilince anahtar biter.
+  - Google'ın kuralına göre konum alanlarıyla kapanan oturumda ilk 12 öneri yine ayrı ayrı ücretlenir, 13. ve sonrası ücretsizdir. Asıl kazanç sayaçların ayrılması.
+  - Docker olmadığı için Dart istemcisi (`lib/api-client-dart`) üreteç yerine elle güncellendi; bir dahaki `codegen:dart` aynı sonucu üretmeli.
+- **Yönetim panelinde sonuç kalitesi** (`043adbe`). Arama kaydına `limited` sütunu eklendi. Panel son 7 günde yanıtlanan aramaların kaçının boş, kaçının sınırlı döndüğünü ve en çok boş dönen kelimeleri gösterir; öneri sayacı da panelde.
+- Testler: sunucu 39/39, Flutter 292/292, `dart analyze` ve tip kontrolü temiz.
+
+**Yayımlanmayı bekleyen sunucu değişiklikleri** (toplu yayında birlikte):
+1. `554e6af` aramada iskele düzeltmesi
+2. `47dd0ce` kalite eşiği 3,5
+3. `c66d8b2` konum önerileri ayrı sayaçta
+4. `043adbe` sonuç kalitesi. **Yayından önce** `pnpm --filter @workspace/db run push` ile `search_log.limited` sütunu Neon'a eklenmeli; yoksa arama kaydı yazılamaz (arama yine çalışır).
