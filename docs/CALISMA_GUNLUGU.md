@@ -1006,3 +1006,15 @@ Kurulum (Google Cloud, Firebase, Neon, Secret Manager) Ekim 2026'da tamamlandı.
 6. `84c9cf2` sayaçlar ve konum önbelleği Postgres'te
 
 **Yayından önce:** `pnpm --filter @workspace/db run push` (`search_log.limited`, `places_usage`, `geo_cache`). Bu adım atlanırsa sayaç tablosu bulunamaz ve aramalar hata verir. Önce veritabanı, sonra sunucu yayımlanmalı.
+
+### Açık bilgisi ve Google Maps atfı
+
+- **Şu an açık / kapalı** (`649653d`). Sunucu Google'dan `currentOpeningHours` alıyor. Durum yanıt anında hesaplanıyor: sonuç bir saatlik önbellekten dönse bile arada kapanış ya da açılış saati geçtiyse durum çevriliyor. Uygulama bunu puan satırına yazıyor ("★ 4,6 · 1.234 yorum · Şu an açık"). Text Search zaten en üst katmandan (Enterprise + Atmosphere) ücretlendiği için ek ücret yok.
+- **Google Maps logosu**: Google'ın resmi atıf dosyalarından alındı (`artifacts/app/assets/google/`). Boyu 18 pt; gündüz koyu gri, gece beyaz sürüm. Üç yerde duruyor: sonuç listesinin altında, konum önerilerinin altında, mekân sayfasında Google bilgilerinin (ad, puan, adres) altında. Görüntüler gündüz ve gece kontrol edildi.
+- **Dart istemcisi yeniden üretildi** (`b897b5f`). Docker yerine `openapi-generator-cli` 7.25.0 Java ile, aynı ayarlarla çalıştırıldı. Depodaki istemci spec'in gerisindeymiş (yönetim ve bildirim modelleri eksikti). Önceki elle yapılan oturum anahtarı değişikliği üreteç çıktısıyla aynı çıktı.
+- Testler: sunucu 44/44, Flutter 292/292, `dart analyze` ve tip kontrolü temiz.
+
+**Yayımlanmayı bekleyen sunucu değişiklikleri**: önceki altı değişikliğe ek olarak
+7. `649653d` açık bilgisi
+
+Uygulamadaki logo ve "şu an açık" yazısı, sunucu yayımlanınca görünür. Yayından önce veritabanı adımı (`db push`) yine gerekli.
