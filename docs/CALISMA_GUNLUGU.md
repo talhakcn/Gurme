@@ -955,3 +955,9 @@ Kurulum (Google Cloud, Firebase, Neon, Secret Manager) Ekim 2026'da tamamlandı.
 - **Derleme "PhaseScriptExecution failed" ile duruyordu.** Crashlytics sembol yükleme betiği `flutterfire` aracını çağırıyor; araç kurulu değilse derleme düşüyor. Çözüm: `dart pub global activate flutterfire_cli`.
 - `flutter emulators --launch apple_ios_simulator` Xcode 27'de simülatör bulamıyor. Simülatör `xcrun simctl boot <kimlik>` ile başlatılıp `flutter run -d <kimlik>` ile seçiliyor; ekranı Device Hub'da görünüyor.
 - **Telefona yükleme yapılamadı.** `com.gurme.gurme` paket kimliği kullanıcının ücretsiz Apple kimliğine kaydedilemiyor ("not available"). Kimliğin kayıtlı olduğu hesap bulunmalı ya da ücretli Apple Developer hesabında kaydedilmeli; Firebase iOS ayarı bu kimliğe bağlı olduğu için yalnızca yerelde değiştirmek giriş ve yedeği bozabilir.
+
+## 28 Aralık 2026
+
+### Aramada iskele çıkması
+
+- **"çiğköfte" aramasında Karaköy İskelesi "Gözde" olarak çıkıyordu.** Sunucu "Nerede?" kutusundaki adresin tamamını Google sorgusunun sonuna ekliyordu; uzun ve belirgin adres yüzünden Google iskelenin kendisini en iyi eşleşme sayıyordu. Artık konum bulunduğunda yalnızca merkez ve yarıçap gidiyor, adres metni sorguya eklenmiyor (konum bulunamazsa eskisi gibi ekleniyor). Ayrıca Google türüne göre yemek ve içecek yeri olmayan sonuçlar (iskele, park, durak) eleniyor; türü bilinmeyen mekân kalıyor. Testler geçti, sunucu henüz Cloud Run'a yayımlanmadı. (`554e6af`)
