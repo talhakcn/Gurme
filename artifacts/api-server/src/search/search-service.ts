@@ -20,6 +20,8 @@ export interface SearchRequest {
   city: string;
   /** Otomatik tamamlamadan seçilen bölgenin Google place_id'si. */
   cityPlaceId?: string;
+  /** Öneriler alınırken kullanılan Google oturum anahtarı; konum isteği oturumu kapatır. */
+  sessionToken?: string;
   query: string;
   filters: SearchFilters;
 }
@@ -134,7 +136,7 @@ export class SearchService {
     const fromCache = cached !== undefined;
     if (!cached && cacheOnly) return null;
     if (!cached) {
-      cached = await this.fetchPlaces(city, request.cityPlaceId, query, filters);
+      cached = await this.fetchPlaces(city, request.cityPlaceId, query, filters, request.sessionToken);
       this.searches.set(key, cached);
     }
 
@@ -185,8 +187,9 @@ export class SearchService {
     cityPlaceId: string | undefined,
     query: string,
     filters: SearchFilters,
+    sessionToken?: string,
   ): Promise<CachedSearch> {
-    const bias = await this.locate(city, cityPlaceId);
+    const bias = await this.locate(city, cityPlaceId, sessionToken);
     // Konum bulunduysa Google'a merkez ve yarıçap olarak gider; adres metni
     // sorguya eklenmez. Eklenirse Google adresin kendisini döndürebiliyor
     // ("çiğköfte Karaköy İskelesi, ..." aramasında iskele).
@@ -214,13 +217,17 @@ export class SearchService {
     return { places: ranked.places, limited: ranked.limited };
   }
 
-  private async locate(city: string, cityPlaceId: string | undefined): Promise<GeoBias | null> {
+  private async locate(
+    city: string,
+    cityPlaceId: string | undefined,
+    sessionToken?: string,
+  ): Promise<GeoBias | null> {
     const key = cityPlaceId ? `pid:${cityPlaceId}` : `txt:${foldTr(city)}`;
     const cached = this.geo.get(key);
     if (cached) return cached;
     try {
       const bias =
-        (cityPlaceId ? await this.deps.places.locatePlace(cityPlaceId) : null) ??
+        (cityPlaceId ? await this.deps.places.locatePlace(cityPlaceId, sessionToken) : null) ??
         (await this.deps.places.geocode(city));
       // Başarısız konum önbelleğe yazılmaz; geçici bir hata kalıcı olmasın.
       if (bias) this.geo.set(key, bias);

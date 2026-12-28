@@ -181,6 +181,7 @@ describe("insights", () => {
 function harness(found: GooglePlace[], aiResponse: (prompt: string) => string = () => JSON.stringify(found.map(() => aiItem()))) {
   const counts = { textSearch: 0, details: 0, geocode: 0, ai: 0 };
   const queries: string[] = [];
+  const located: Array<[string, string | undefined]> = [];
   let now = Date.parse("2026-10-07T12:00:00Z");
   const bias: GeoBias = { lat: 40.98, lng: 29.03, radiusKm: 5 };
   const places: PlacesClient = {
@@ -193,7 +194,8 @@ function harness(found: GooglePlace[], aiResponse: (prompt: string) => string = 
       counts.details++;
       return place({ id: placeId, name: "Detaydan gelen" });
     },
-    async locatePlace() {
+    async locatePlace(placeId, sessionToken) {
+      located.push([placeId, sessionToken]);
       return bias;
     },
     async geocode() {
@@ -212,7 +214,7 @@ function harness(found: GooglePlace[], aiResponse: (prompt: string) => string = 
     flaggedPlaces: async (ids) => new Set(ids.filter((id) => id === "flagged")),
     now: () => now,
   });
-  return { service, counts, queries, store, advance: (ms: number) => { now += ms; } };
+  return { service, counts, queries, located, store, advance: (ms: number) => { now += ms; } };
 }
 
 const request = { city: "Kadıköy, İstanbul", query: "lahmacun", filters: NO_FILTERS };
@@ -227,6 +229,12 @@ describe("SearchService", () => {
     assert.equal(result.pendingInsights.length, 3);
     assert.ok(result.venues.every((v) => v.insight === null));
     assert.equal(h.queries[0], "lahmacun", "konum bulunduğu için adres sorguya eklenmez");
+  });
+
+  test("seçilen önerinin konumu oturum anahtarıyla alınır", async () => {
+    const h = harness([place({ id: "a" })]);
+    await h.service.search({ ...request, cityPlaceId: "ChIJkadikoy", sessionToken: "tok" });
+    assert.deepEqual(h.located, [["ChIJkadikoy", "tok"]]);
   });
 
   test("yemek yeri olmayan sonuçlar listelenmez", async () => {

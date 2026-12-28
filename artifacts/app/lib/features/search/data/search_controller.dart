@@ -105,6 +105,12 @@ class SearchController extends Notifier<SearchState> {
   /// Her yeni aramada artar; eski aramanın geç gelen yanıtları yok sayılır.
   var _generation = 0;
 
+  String? _sessionToken;
+
+  /// Konum yazılırken giden önerilerin Google oturum anahtarı. İlk öneriyle
+  /// başlar, arama gönderilince biter; sonraki yazış yeni oturumdur.
+  String get sessionToken => _sessionToken ??= newSessionToken();
+
   /// Konum, profildeki şehirle başlar. Defter yüklenmeden arama ekranı
   /// açılmaz (bkz. `JournalGate`).
   @override
@@ -138,6 +144,9 @@ class SearchController extends Notifier<SearchState> {
     if (city.isEmpty) return 'Bir şehir ya da semt seç.';
     final generation = ++_generation;
     final filters = state.filters;
+    // Anahtar bir kez kullanılır: seçilen yerin konumu bu aramayla alınır.
+    final sessionToken = state.cityPlaceId == null ? null : _sessionToken;
+    _sessionToken = null;
     state = state.copyWith(
       phase: SearchPhase.loading,
       error: '',
@@ -152,6 +161,7 @@ class SearchController extends Notifier<SearchState> {
       final response = await _repo.search(
         city: city,
         cityPlaceId: state.cityPlaceId,
+        sessionToken: sessionToken,
         query: query,
         filters: filters,
       );

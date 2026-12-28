@@ -36,7 +36,11 @@ paths:
       operationId: autocompleteLocations
       tags: [search]
       summary: Suggest cities and districts
-      description: Google Places Autocomplete; returns at most 5 suggestions. Inputs shorter than 2 characters return an empty list.
+      description: >-
+        Google Places Autocomplete; returns at most 5 suggestions. Inputs
+        shorter than 2 characters return an empty list. Requests that share a
+        sessionToken, ended by a search with the chosen suggestion and the same
+        token, are billed by Google as one session.
       parameters:
         - name: input
           in: query
@@ -44,6 +48,13 @@ paths:
           schema:
             type: string
             maxLength: 100
+        - name: sessionToken
+          in: query
+          required: false
+          description: UUID v4 kept by the app from the first keystroke until the search
+          schema:
+            type: string
+            format: uuid
       responses:
         "200":
           description: Suggestions
@@ -1210,6 +1221,10 @@ components:
           type: string
           maxLength: 300
           description: Google place_id of the selected autocomplete suggestion
+        sessionToken:
+          type: string
+          format: uuid
+          description: Autocomplete session token used while choosing cityPlaceId; ends the Google session
         query:
           type: string
           minLength: 1

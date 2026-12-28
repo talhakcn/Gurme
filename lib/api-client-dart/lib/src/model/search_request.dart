@@ -23,6 +23,8 @@ class SearchRequest {
 
     this.cityPlaceId,
 
+    this.sessionToken,
+
     required this.query,
 
     this.filters,
@@ -35,6 +37,10 @@ class SearchRequest {
   /// Google place_id of the selected autocomplete suggestion
   @JsonKey(name: r'cityPlaceId', required: false, includeIfNull: false)
   final String? cityPlaceId;
+
+  /// Autocomplete session token used while choosing cityPlaceId; ends the Google session
+  @JsonKey(name: r'sessionToken', required: false, includeIfNull: false)
+  final String? sessionToken;
 
   /// What to eat or drink, e.g. \"lahmacun\"
   @JsonKey(name: r'query', required: true, includeIfNull: false)
@@ -49,12 +55,17 @@ class SearchRequest {
       other is SearchRequest &&
           other.city == city &&
           other.cityPlaceId == cityPlaceId &&
+          other.sessionToken == sessionToken &&
           other.query == query &&
           other.filters == filters;
 
   @override
   int get hashCode =>
-      city.hashCode + cityPlaceId.hashCode + query.hashCode + filters.hashCode;
+      city.hashCode +
+      cityPlaceId.hashCode +
+      sessionToken.hashCode +
+      query.hashCode +
+      filters.hashCode;
 
   factory SearchRequest.fromJson(Map<String, dynamic> json) =>
       _$SearchRequestFromJson(json);

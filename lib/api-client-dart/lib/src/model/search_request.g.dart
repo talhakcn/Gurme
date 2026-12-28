@@ -11,6 +11,8 @@ abstract class _$SearchRequestCWProxy {
 
   SearchRequest cityPlaceId(String? cityPlaceId);
 
+  SearchRequest sessionToken(String? sessionToken);
+
   SearchRequest query(String query);
 
   SearchRequest filters(SearchFilters? filters);
@@ -24,6 +26,7 @@ abstract class _$SearchRequestCWProxy {
   SearchRequest call({
     String city,
     String? cityPlaceId,
+    String? sessionToken,
     String query,
     SearchFilters? filters,
   });
@@ -43,6 +46,10 @@ class _$SearchRequestCWProxyImpl implements _$SearchRequestCWProxy {
       this(cityPlaceId: cityPlaceId);
 
   @override
+  SearchRequest sessionToken(String? sessionToken) =>
+      this(sessionToken: sessionToken);
+
+  @override
   SearchRequest query(String query) => this(query: query);
 
   @override
@@ -58,6 +65,7 @@ class _$SearchRequestCWProxyImpl implements _$SearchRequestCWProxy {
   SearchRequest call({
     Object? city = const $CopyWithPlaceholder(),
     Object? cityPlaceId = const $CopyWithPlaceholder(),
+    Object? sessionToken = const $CopyWithPlaceholder(),
     Object? query = const $CopyWithPlaceholder(),
     Object? filters = const $CopyWithPlaceholder(),
   }) {
@@ -70,6 +78,10 @@ class _$SearchRequestCWProxyImpl implements _$SearchRequestCWProxy {
           ? _value.cityPlaceId
           // ignore: cast_nullable_to_non_nullable
           : cityPlaceId as String?,
+      sessionToken: sessionToken == const $CopyWithPlaceholder()
+          ? _value.sessionToken
+          // ignore: cast_nullable_to_non_nullable
+          : sessionToken as String?,
       query: query == const $CopyWithPlaceholder()
           ? _value.query
           // ignore: cast_nullable_to_non_nullable
@@ -98,6 +110,7 @@ SearchRequest _$SearchRequestFromJson(Map<String, dynamic> json) =>
       final val = SearchRequest(
         city: $checkedConvert('city', (v) => v as String),
         cityPlaceId: $checkedConvert('cityPlaceId', (v) => v as String?),
+        sessionToken: $checkedConvert('sessionToken', (v) => v as String?),
         query: $checkedConvert('query', (v) => v as String),
         filters: $checkedConvert(
           'filters',
@@ -113,6 +126,7 @@ Map<String, dynamic> _$SearchRequestToJson(SearchRequest instance) =>
     <String, dynamic>{
       'city': instance.city,
       'cityPlaceId': ?instance.cityPlaceId,
+      'sessionToken': ?instance.sessionToken,
       'query': instance.query,
       'filters': ?instance.filters?.toJson(),
     };

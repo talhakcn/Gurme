@@ -11,4 +11,8 @@ export type AutocompleteLocationsParams = {
    * @maxLength 100
    */
   input: string;
+  /**
+   * UUID v4 kept by the app from the first keystroke until the search
+   */
+  sessionToken?: string;
 };

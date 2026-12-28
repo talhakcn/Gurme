@@ -19,6 +19,8 @@ export interface SearchRequest {
    * @maxLength 300
    */
   cityPlaceId?: string;
+  /** Autocomplete session token used while choosing cityPlaceId; ends the Google session */
+  sessionToken?: string;
   /**
    * What to eat or drink, e.g. "lahmacun"
    * @minLength 1

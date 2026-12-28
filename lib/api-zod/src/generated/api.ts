@@ -16,13 +16,20 @@ export const HealthCheckResponse = zod.object({
 });
 
 /**
- * Google Places Autocomplete; returns at most 5 suggestions. Inputs shorter than 2 characters return an empty list.
+ * Google Places Autocomplete; returns at most 5 suggestions. Inputs shorter than 2 characters return an empty list. Requests that share a sessionToken, ended by a search with the chosen suggestion and the same token, are billed by Google as one session.
  * @summary Suggest cities and districts
  */
 export const autocompleteLocationsQueryInputMax = 100;
 
 export const AutocompleteLocationsQueryParams = zod.object({
   input: zod.coerce.string().max(autocompleteLocationsQueryInputMax),
+  sessionToken: zod.coerce
+    .string()
+    .uuid()
+    .optional()
+    .describe(
+      "UUID v4 kept by the app from the first keystroke until the search",
+    ),
 });
 
 export const AutocompleteLocationsResponse = zod.object({
@@ -58,6 +65,13 @@ export const SearchVenuesBody = zod.object({
     .max(searchVenuesBodyCityPlaceIdMax)
     .optional()
     .describe("Google place_id of the selected autocomplete suggestion"),
+  sessionToken: zod
+    .string()
+    .uuid()
+    .optional()
+    .describe(
+      "Autocomplete session token used while choosing cityPlaceId; ends the Google session",
+    ),
   query: zod
     .string()
     .min(1)

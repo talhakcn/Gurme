@@ -71,7 +71,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       try {
         final found = await ref
             .read(searchRepositoryProvider)
-            .autocomplete(value);
+            .autocomplete(
+              value,
+              sessionToken: ref
+                  .read(searchControllerProvider.notifier)
+                  .sessionToken,
+            );
         if (mounted && _city.text == value) {
           setState(() => _suggestions = found);
         }

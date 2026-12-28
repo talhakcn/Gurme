@@ -138,6 +138,8 @@ export interface SearchRequest {
    * @maxLength 300
    */
   cityPlaceId?: string;
+  /** Autocomplete session token used while choosing cityPlaceId; ends the Google session */
+  sessionToken?: string;
   /**
    * What to eat or drink, e.g. "lahmacun"
    * @minLength 1
@@ -525,6 +527,10 @@ export type AutocompleteLocationsParams = {
    * @maxLength 100
    */
   input: string;
+  /**
+   * UUID v4 kept by the app from the first keystroke until the search
+   */
+  sessionToken?: string;
 };
 
 export type ListAdminUsersParams = {

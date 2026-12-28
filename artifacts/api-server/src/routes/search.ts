@@ -86,24 +86,29 @@ router.post("/search", requireUser(authConfig), async (req, res) => {
   const request = {
     city: body.data.city,
     cityPlaceId: body.data.cityPlaceId,
+    sessionToken: body.data.sessionToken,
     query: body.data.query,
     filters: body.data.filters ?? NO_FILTERS,
   };
   // Yönetim panelindeki arama kaydı.
-  const log = (outcome: Parameters<typeof logSearch>[0]["outcome"], resultCount = 0) =>
+  const log = (
+    outcome: Parameters<typeof logSearch>[0]["outcome"],
+    result?: { venues: unknown[]; limitedResults: boolean },
+  ) =>
     logSearch({
       userId: req.user?.uid,
       query: request.query,
       city: request.city,
       filters: { ...request.filters },
       outcome,
-      resultCount,
+      resultCount: result?.venues.length ?? 0,
+      limited: result?.limitedResults ?? false,
     });
   try {
     // Giriş kapalıysa (geliştirme) kota uygulanmaz.
     if (!req.user) {
       const result = await search.search(request);
-      log(result.fromCache ? "cached" : "ok", result.venues.length);
+      log(result.fromCache ? "cached" : "ok", result);
       res.json(result);
       return;
     }
@@ -119,7 +124,7 @@ router.post("/search", requireUser(authConfig), async (req, res) => {
     // Önbellekten dönen aramalar sayılmaz; hakkı biten kullanıcı da alır.
     const cached = await search.searchCached(request);
     if (cached) {
-      log("cached", cached.venues.length);
+      log("cached", cached);
       res.json({ ...cached, quota: await quota.status(uid, day) });
       return;
     }
@@ -142,7 +147,7 @@ router.post("/search", requireUser(authConfig), async (req, res) => {
     }
     // Aynı arama bu sırada başka bir istekle önbelleğe girdiyse hak geri verilir.
     if (result.fromCache) await quota.refundSearch(uid, day);
-    log(result.fromCache ? "cached" : "ok", result.venues.length);
+    log(result.fromCache ? "cached" : "ok", result);
     res.json({ ...result, quota: await quota.status(uid, day) });
   } catch (err) {
     log(err instanceof PlacesBudgetExceeded ? "budget" : "error");

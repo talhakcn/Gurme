@@ -33,7 +33,11 @@ export interface PlacesClient {
   /** Text Search'te görünmeyen bir mekân açıldığında kullanılır. */
   placeDetails(placeId: string): Promise<GooglePlace>;
   /** Otomatik tamamlamadan seçilen bölgenin merkezi ve yarıçapı. */
-  locatePlace(placeId: string): Promise<GeoBias | null>;
+  /**
+   * [sessionToken] verilirse otomatik tamamlama oturumu bu istekle kapanır;
+   * Google o oturumdaki önerileri tek oturum olarak faturalar.
+   */
+  locatePlace(placeId: string, sessionToken?: string): Promise<GeoBias | null>;
   /** Serbest metin konumun merkezi ve yarıçapı. */
   geocode(location: string): Promise<GeoBias | null>;
 }
@@ -158,11 +162,14 @@ export function createGooglePlacesClient(
       return toGooglePlace(response.data);
     },
 
-    async locatePlace(placeId) {
+    async locatePlace(placeId, sessionToken) {
       // Yalnızca konum alanları: en ucuz (Essentials) katman.
       const response = await http.get<RawPlace>(
         `https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}`,
-        { headers: { "X-Goog-FieldMask": "location,viewport" } },
+        {
+          headers: { "X-Goog-FieldMask": "location,viewport" },
+          params: sessionToken ? { sessionToken } : undefined,
+        },
       );
       const { location, viewport } = response.data;
       if (location?.latitude === undefined || location.longitude === undefined) return null;

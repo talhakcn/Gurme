@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gurme_client/gurme_client.dart';
@@ -29,6 +31,19 @@ class SearchException implements Exception {
   String toString() => message;
 }
 
+/// Google otomatik tamamlama oturumu için UUID v4. Aynı anahtarla giden
+/// öneriler ve seçilen yerin konumu Google'da tek oturum sayılır.
+String newSessionToken([Random? random]) {
+  final r = random ?? Random.secure();
+  final bytes = List<int>.generate(16, (_) => r.nextInt(256));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  final hex = [for (final b in bytes) b.toRadixString(16).padLeft(2, '0')];
+  return '${hex.sublist(0, 4).join()}-${hex.sublist(4, 6).join()}-'
+      '${hex.sublist(6, 8).join()}-${hex.sublist(8, 10).join()}-'
+      '${hex.sublist(10).join()}';
+}
+
 final noFilters = SearchFilters(
   alcoholFree: false,
   helal: false,
@@ -41,11 +56,17 @@ class SearchRepository {
 
   final SearchApi _api;
 
-  Future<List<AutocompleteSuggestion>> autocomplete(String input) async {
+  Future<List<AutocompleteSuggestion>> autocomplete(
+    String input, {
+    String? sessionToken,
+  }) async {
     if (input.trim().length < 2) return const [];
     return _guard(
       () async =>
-          (await _api.autocompleteLocations(input: input.trim()))
+          (await _api.autocompleteLocations(
+                input: input.trim(),
+                sessionToken: sessionToken,
+              ))
               .data
               ?.suggestions ??
           const [],
@@ -55,6 +76,7 @@ class SearchRepository {
   Future<SearchResponse> search({
     required String city,
     String? cityPlaceId,
+    String? sessionToken,
     required String query,
     required SearchFilters filters,
   }) => _guard(
@@ -62,6 +84,7 @@ class SearchRepository {
       searchRequest: SearchRequest(
         city: city,
         cityPlaceId: cityPlaceId,
+        sessionToken: sessionToken,
         query: query,
         filters: filters,
       ),
