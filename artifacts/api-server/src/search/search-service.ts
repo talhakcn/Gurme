@@ -8,7 +8,7 @@ import {
   type FilterStatus,
   type SearchFilters,
 } from "./filters";
-import type { GeoBias, GooglePlace, PlacesClient } from "./google-places";
+import { isOpenAt, type GeoBias, type GooglePlace, type PlacesClient } from "./google-places";
 import type { InsightStore } from "./insight-store";
 import type { InsightAnalyzer, PlaceInsight } from "./insights";
 import { categorize, isFoodPlace, rank, withinArea, type VenueCategory } from "./ranking";
@@ -43,6 +43,8 @@ export interface VenueResult {
   totalRatings: number;
   location?: { lat: number; lng: number };
   googleMapsUri?: string;
+  /** Şu an açık mı; Google'da saat bilgisi yoksa `null`. */
+  openNow: boolean | null;
   category?: VenueCategory;
   features: PlaceInsightFeatures;
   filterStatus: FilterStatus;
@@ -118,9 +120,11 @@ export class SearchService {
   // Koordinatların 30 güne kadar saklanmasına izin veriliyor.
   private readonly geo: GeoStore;
   private readonly inflight = new Map<string, Promise<PlaceInsight | undefined>>();
+  private readonly now: () => number;
 
   constructor(private readonly deps: SearchDeps) {
     const now = deps.now ?? Date.now;
+    this.now = now;
     this.searches = new TtlCache(500, 60 * 60 * 1000, now);
     this.placeBuffer = new TtlCache(3000, 60 * 60 * 1000, now);
     this.geo = deps.geo ?? createMemoryGeoStore(now);
@@ -303,6 +307,7 @@ export class SearchService {
       totalRatings: p.userRatingCount ?? 0,
       location: p.location,
       googleMapsUri: p.googleMapsUri,
+      openNow: isOpenAt(p, this.now()),
       features,
       filterStatus: status,
       insight: insight && {

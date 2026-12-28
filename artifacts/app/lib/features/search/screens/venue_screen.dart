@@ -8,6 +8,7 @@ import '../../../core/platform/external.dart';
 import '../../../core/text/turkish.dart';
 import '../../../core/theme/gurme_colors.dart';
 import '../../../core/widgets/editorial.dart';
+import '../../../core/widgets/google_attribution.dart';
 import '../../../core/widgets/gurme_icons.dart';
 import '../../journal/data/journal_notifier.dart';
 import '../data/search_controller.dart';
@@ -154,7 +155,8 @@ class _VenueView extends ConsumerWidget {
           const SizedBox(height: Space.xs),
           Text(venue.address, style: text.bodySmall),
         ],
-        const SizedBox(height: Space.l),
+        const GoogleMapsAttribution(),
+        const SizedBox(height: Space.s),
         GooglePhotoCover(
           placeId: venue.placeId,
           height: 200,

@@ -11,6 +11,11 @@ export interface GooglePlace {
   location?: { lat: number; lng: number };
   types: string[];
   googleMapsUri?: string;
+  /**
+   * Google'ın yanıt anındaki açık/kapalı bilgisi ve bir sonraki değişim.
+   * Sonuç önbellekten dönse de `isOpenAt` ile o anki durum hesaplanır.
+   */
+  hours?: { openNow: boolean; nextOpenTime?: string; nextCloseTime?: string };
   servesBeer?: boolean;
   servesWine?: boolean;
   servesCocktails?: boolean;
@@ -55,6 +60,7 @@ const PLACE_FIELDS = [
   "location",
   "types",
   "googleMapsUri",
+  "currentOpeningHours",
   "servesBeer",
   "servesWine",
   "servesCocktails",
@@ -73,6 +79,7 @@ type RawPlace = {
   location?: { latitude?: number; longitude?: number };
   types?: string[];
   googleMapsUri?: string;
+  currentOpeningHours?: { openNow?: boolean; nextOpenTime?: string; nextCloseTime?: string };
   servesBeer?: boolean;
   servesWine?: boolean;
   servesCocktails?: boolean;
@@ -95,6 +102,14 @@ export function toGooglePlace(p: RawPlace): GooglePlace {
     location: lat !== undefined && lng !== undefined ? { lat, lng } : undefined,
     types: p.types ?? [],
     googleMapsUri: p.googleMapsUri,
+    hours:
+      typeof p.currentOpeningHours?.openNow === "boolean"
+        ? {
+            openNow: p.currentOpeningHours.openNow,
+            nextOpenTime: p.currentOpeningHours.nextOpenTime,
+            nextCloseTime: p.currentOpeningHours.nextCloseTime,
+          }
+        : undefined,
     servesBeer: p.servesBeer,
     servesWine: p.servesWine,
     servesCocktails: p.servesCocktails,
@@ -105,6 +120,18 @@ export function toGooglePlace(p: RawPlace): GooglePlace {
       }))
       .filter((r) => r.text.length > 0),
   };
+}
+
+/**
+ * Mekân [now] anında açık mı? Google'ın bilgisi alındığı andandır; arada
+ * kapanış ya da açılış saati geçtiyse durum ona göre çevrilir. Bilgi yoksa
+ * `null`.
+ */
+export function isOpenAt(place: GooglePlace, now: number): boolean | null {
+  const h = place.hours;
+  if (!h) return null;
+  const passed = (time?: string) => time !== undefined && Date.parse(time) <= now;
+  return h.openNow ? !passed(h.nextCloseTime) : passed(h.nextOpenTime);
 }
 
 /** Görünüm alanının (viewport) yarısından hesaplanan arama yarıçapı. */

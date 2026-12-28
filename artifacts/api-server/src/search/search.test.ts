@@ -3,7 +3,7 @@ import { describe, test } from "node:test";
 import type { PlaceInsightFeatures } from "@workspace/db/schema";
 import { effectiveFeatures, filterStatus, googleAlcoholSignal, NO_FILTERS, queryPrefix } from "./filters";
 import type { GeoBias, GooglePlace, PlacesClient } from "./google-places";
-import { toGooglePlace } from "./google-places";
+import { isOpenAt, toGooglePlace } from "./google-places";
 import { createMemoryInsightStore, INSIGHT_MAX_AGE_MS } from "./insight-store";
 import { buildPrompt, createAnalyzer, parseInsights, type AiProvider } from "./insights";
 import { categorize, rank, score } from "./ranking";
@@ -258,6 +258,7 @@ describe("SearchService", () => {
     assert.equal(result.pendingInsights.length, 3);
     assert.ok(result.venues.every((v) => v.insight === null));
     assert.equal(h.queries[0], "lahmacun", "konum bulunduğu için adres sorguya eklenmez");
+    assert.ok(result.venues.every((v) => v.openNow === null), "saat bilgisi yoksa null");
   });
 
   test("seçilen önerinin konumu oturum anahtarıyla alınır", async () => {
@@ -371,3 +372,22 @@ test("Google yanıtı dönüştürülür", () => {
   assert.deepEqual(p.types, []);
 });
 
+
+test("açık bilgisi önbellekten dönse de o ana göre hesaplanır", () => {
+  const open = toGooglePlace({
+    id: "a",
+    currentOpeningHours: { openNow: true, nextCloseTime: "2026-10-07T20:00:00Z" },
+  });
+  assert.equal(isOpenAt(open, Date.parse("2026-10-07T19:00:00Z")), true);
+  assert.equal(isOpenAt(open, Date.parse("2026-10-07T20:30:00Z")), false, "kapanış saati geçti");
+
+  const closed = toGooglePlace({
+    id: "b",
+    currentOpeningHours: { openNow: false, nextOpenTime: "2026-10-08T07:00:00Z" },
+  });
+  assert.equal(isOpenAt(closed, Date.parse("2026-10-08T06:00:00Z")), false);
+  assert.equal(isOpenAt(closed, Date.parse("2026-10-08T07:30:00Z")), true, "açılış saati geldi");
+
+  assert.equal(isOpenAt(toGooglePlace({ id: "c" }), Date.now()), null, "saat bilgisi yok");
+  assert.equal(isOpenAt(toGooglePlace({ id: "d", currentOpeningHours: { openNow: true } }), Date.now()), true);
+});

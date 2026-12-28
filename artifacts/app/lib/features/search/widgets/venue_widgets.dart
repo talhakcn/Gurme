@@ -24,10 +24,19 @@ String signalLabel(Signal signal, {required String yes, required String no}) =>
 bool hasReviewBasedFilter(SearchFilters f) =>
     f.helal || f.glutenFree || f.celiac;
 
+/// Google'dan gelen puan satırı; saat bilgisi varsa açık ya da kapalı da
+/// yazar ("★ 4,5 · 1.234 yorum · Şu an açık").
 String ratingText(Venue v) {
-  if (v.totalRatings == 0) return 'Henüz puan yok';
-  final rating = v.rating.toStringAsFixed(1).replaceAll('.', ',');
-  return '★ $rating · ${_thousands(v.totalRatings)} yorum';
+  final open = switch (v.openNow) {
+    true => 'Şu an açık',
+    false => 'Şu an kapalı',
+    null => null,
+  };
+  final rating = v.totalRatings == 0
+      ? 'Henüz puan yok'
+      : '★ ${v.rating.toStringAsFixed(1).replaceAll('.', ',')} · '
+            '${_thousands(v.totalRatings)} yorum';
+  return open == null ? rating : '$rating · $open';
 }
 
 String _thousands(int n) {

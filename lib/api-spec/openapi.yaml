@@ -1322,6 +1322,10 @@ components:
           $ref: "#/components/schemas/GeoPoint"
         googleMapsUri:
           type: string
+        openNow:
+          type: boolean
+          nullable: true
+          description: Open at response time according to Google; null if Google has no hours
         category:
           $ref: "#/components/schemas/VenueCategory"
         features:

@@ -41,6 +41,10 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  # Google Maps atıf logosu (bkz. assets/google/README.md).
+  assets:
+    - assets/google/
+
   # Expo uygulamasında kullanılan kesimler. Lisanslar: assets/fonts/OFL-*.txt
   fonts:
     - family: Bodoni Moda

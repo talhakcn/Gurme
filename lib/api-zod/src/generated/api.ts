@@ -117,6 +117,12 @@ export const SearchVenuesResponse = zod.object({
         })
         .optional(),
       googleMapsUri: zod.string().optional(),
+      openNow: zod
+        .boolean()
+        .nullish()
+        .describe(
+          "Open at response time according to Google; null if Google has no hours",
+        ),
       category: zod.enum(["classic", "option", "discovery"]).optional(),
       features: zod.object({
         alcohol: zod.enum(["yes", "no", "unknown"]),
@@ -211,6 +217,12 @@ export const GetVenueInsightsResponse = zod.object({
         })
         .optional(),
       googleMapsUri: zod.string().optional(),
+      openNow: zod
+        .boolean()
+        .nullish()
+        .describe(
+          "Open at response time according to Google; null if Google has no hours",
+        ),
       category: zod.enum(["classic", "option", "discovery"]).optional(),
       features: zod.object({
         alcohol: zod.enum(["yes", "no", "unknown"]),
@@ -267,6 +279,12 @@ export const GetVenueResponse = zod.object({
     })
     .optional(),
   googleMapsUri: zod.string().optional(),
+  openNow: zod
+    .boolean()
+    .nullish()
+    .describe(
+      "Open at response time according to Google; null if Google has no hours",
+    ),
   category: zod.enum(["classic", "option", "discovery"]).optional(),
   features: zod.object({
     alcohol: zod.enum(["yes", "no", "unknown"]),

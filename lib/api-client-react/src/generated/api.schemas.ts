@@ -214,6 +214,8 @@ export interface Venue {
   totalRatings: number;
   location?: GeoPoint;
   googleMapsUri?: string;
+  /** Open at response time according to Google; null if Google has no hours */
+  openNow?: boolean | null;
   category?: VenueCategory;
   features: PlaceFeatures;
   filterStatus: FilterStatus;

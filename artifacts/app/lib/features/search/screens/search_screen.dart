@@ -11,6 +11,7 @@ import '../../../core/widgets/editorial.dart';
 import '../../account/data/auth_service.dart';
 import '../../journal/data/journal_notifier.dart';
 import '../../../core/widgets/gurme_icons.dart';
+import '../../../core/widgets/google_attribution.dart';
 import '../../../core/widgets/gurme_map.dart';
 import '../data/recent_searches.dart';
 import '../data/search_controller.dart';
@@ -270,6 +271,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               ),
             ),
           ),
+        if (_suggestions.isNotEmpty) const GoogleMapsAttribution(),
         const SizedBox(height: Space.xl),
         Eyebrow(
           state.activeFilterCount == 0
@@ -557,6 +559,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               onTap: () =>
                   context.push('/venue/${Uri.encodeComponent(v.placeId)}'),
             ),
+          // Ad, adres, puan ve açık bilgisi Google'dan gelir.
+          const GoogleMapsAttribution(),
         ];
     }
   }

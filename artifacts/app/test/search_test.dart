@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gurme/core/widgets/google_attribution.dart';
 import 'package:gurme/features/journal/data/journal_models.dart';
 import 'package:gurme/features/journal/data/journal_notifier.dart';
 import 'package:gurme/features/journal/data/journal_storage.dart';
@@ -17,6 +18,7 @@ Map<String, Object?> venueJson(
   String? category,
   Map<String, Object?>? insight,
   String filterStatus = 'none',
+  bool? openNow,
 }) => {
   'placeId': id,
   'name': 'Mekân $id',
@@ -24,6 +26,7 @@ Map<String, Object?> venueJson(
   'rating': 4.6,
   'totalRatings': 1234,
   'location': {'lat': 40.98, 'lng': 29.03},
+  'openNow': openNow,
   'category': ?category,
   'features': {
     'alcohol': 'no',
@@ -60,9 +63,19 @@ FakeServer searchServer() => FakeServer((r) {
           'celiac': false,
         },
         'venues': [
-          venueJson('v1', category: 'classic', filterStatus: 'unverified'),
+          venueJson(
+            'v1',
+            category: 'classic',
+            filterStatus: 'unverified',
+            openNow: true,
+          ),
           venueJson('v2', category: 'option', filterStatus: 'unverified'),
-          venueJson('v3', category: 'discovery', filterStatus: 'unverified'),
+          venueJson(
+            'v3',
+            category: 'discovery',
+            filterStatus: 'unverified',
+            openNow: false,
+          ),
         ],
         'limitedResults': false,
         'categorized': true,
@@ -76,7 +89,12 @@ FakeServer searchServer() => FakeServer((r) {
       200,
       {
         'venues': [
-          venueJson('v1', insight: insightJson, filterStatus: 'unverified'),
+          venueJson(
+            'v1',
+            insight: insightJson,
+            filterStatus: 'unverified',
+            openNow: true,
+          ),
         ],
         'excludedPlaceIds': ['v2'],
       },
@@ -195,11 +213,20 @@ void main() {
     await tester.pump();
     expect(find.text('İnce hamurlu lahmacun.'), findsOneWidget);
     expect(find.text('Gözde'), findsOneWidget);
+    expect(find.text('★ 4,6 · 1.234 yorum · Şu an açık'), findsOneWidget);
+    expect(find.text('★ 4,6 · 1.234 yorum · Şu an kapalı'), findsOneWidget);
+    expect(
+      find.byType(GoogleMapsAttribution),
+      findsOneWidget,
+      reason: 'listenin altında Google Maps atfı',
+    );
     expect(find.textContaining('Doğrulanmamış'), findsNWidgets(2));
 
     await tester.tap(find.text('Mekân v1'));
     await tester.pumpAndSettle();
     expect(find.text('Hafta sonu kalabalık'), findsOneWidget);
+    expect(find.text('★ 4,6 · 1.234 yorum · Şu an açık'), findsOneWidget);
+    expect(find.byType(GoogleMapsAttribution), findsOneWidget);
     expect(find.text('Servis edilmiyor'), findsOneWidget);
 
     await tester.tap(find.text('Deftere ekle · gideceğim'));

@@ -64,11 +64,9 @@ class SearchRepository {
     return _guard(
       () async =>
           (await _api.autocompleteLocations(
-                input: input.trim(),
-                sessionToken: sessionToken,
-              ))
-              .data
-              ?.suggestions ??
+            input: input.trim(),
+            sessionToken: sessionToken,
+          )).data?.suggestions ??
           const [],
     );
   }
